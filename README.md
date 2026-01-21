@@ -1,15 +1,93 @@
 ﻿# Unity AI Vision & Smiley Face Demo
-# Interactive 3D Character with AI Vision in Unity
 
-This Unity project implements an interactive 3D character that uses AI vision to detect and interact with objects in the environment.
+Interactive 3D character with AI vision and webcam-based face tracking in Unity.
 
 ## Features
 
 - **3D Character Controller**: Full movement system with walking, running, and jumping
 - **AI Vision System**: Camera-based object detection using field of view and raycasting
 - **Interactive Objects**: System for objects that respond to character interactions
-- **Real-time Detection**: Continuous scanning and tracking of objects in the environment
-- **Visual Feedback**: UI display showing detected objects and vision feed
+- **Webcam Face Tracking**: Real-time face detection and landmark tracking
+- **Animated Smiley Face**: Smiley face that mirrors your facial movements
+- **HTML5 Face Tracking**: Browser-based MediaPipe integration for accurate tracking
+- **CLI Tools**: Command-line interface for batch operations
+
+---
+
+## Quick Start (CLI)
+
+### Option 1: PowerShell CLI (Recommended)
+
+```powershell
+# Navigate to project
+cd C:\GIT\Unity
+
+# Setup the demo scene
+.\cli\unity-cli.ps1 setup-demo
+
+# Or setup the HTML5 face tracking scene
+.\cli\unity-cli.ps1 setup-html5
+
+# Start the face tracking server
+.\cli\unity-cli.ps1 start-tracker
+```
+
+### Option 2: Direct Unity CLI
+
+```powershell
+# Setup demo scene
+& "C:\Program Files\Unity\Hub\Editor\6000.3.4f1\Editor\Unity.exe" `
+  -batchmode -quit `
+  -projectPath "C:\GIT\Unity" `
+  -executeMethod UnityCliTools.SetupDemoScene
+```
+
+### Available CLI Commands
+
+| Command | Description |
+|---------|-------------|
+| `setup-demo` | Create the AI Vision demo scene |
+| `setup-smiley` | Create the smiley face tracking scene |
+| `setup-html5` | Create the HTML5 face tracking scene |
+| `build` | Build the project for Windows |
+| `test` | Run EditMode tests |
+| `start-tracker` | Start the HTML5 face tracker server |
+| `help` | Show help |
+
+---
+
+## HTML5 Face Tracking Setup
+
+For accurate face tracking using MediaPipe in the browser:
+
+### 1. Install Node.js dependencies
+
+```powershell
+cd html5-face-tracker
+npm install
+```
+
+### 2. Start the server
+
+```powershell
+npm start
+# Or use CLI:
+.\cli\unity-cli.ps1 start-tracker
+```
+
+### 3. Open the tracker
+
+Open http://localhost:3000 in your browser
+
+### 4. Run Unity
+
+1. Open Unity and load the `Html5FaceTrackingDemo` scene
+2. Press Play
+3. In the browser, click "Start Tracking" then "Connect to Unity"
+
+Your smiley face in Unity will now mirror your facial movements!
+
+---
 
 ## Project Structure
 

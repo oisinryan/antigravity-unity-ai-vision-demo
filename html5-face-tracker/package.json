@@ -1,0 +1,21 @@
+{
+  "name": "html5-face-tracker",
+  "version": "1.0.0",
+  "description": "HTML5/MediaPipe face tracker that sends landmarks to Unity via WebSocket",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "face-tracking",
+    "mediapipe",
+    "unity",
+    "websocket"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.14.0"
+  }
+}

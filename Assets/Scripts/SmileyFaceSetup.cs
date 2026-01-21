@@ -6,6 +6,35 @@ using UnityEngine.UI;
 /// </summary>
 public class SmileyFaceSetup : MonoBehaviour
 {
+    /// <summary>
+    /// Public method for CLI access - creates just the enhanced smiley face
+    /// </summary>
+    [ContextMenu("Create Enhanced Smiley Face (CLI)")]
+    public void CreateEnhancedSmileyFace()
+    {
+        Debug.Log("=== Creating Enhanced Smiley Face (CLI Mode) ===");
+        
+        // Ensure Canvas exists
+        Canvas canvas = FindObjectOfType<Canvas>();
+        if (canvas == null)
+        {
+            GameObject canvasObj = new GameObject("Canvas");
+            canvas = canvasObj.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvasObj.AddComponent<CanvasScaler>();
+            canvasObj.AddComponent<GraphicRaycaster>();
+        }
+        
+        // Create all components
+        CreateWebcamDisplay(canvas);
+        CreateFaceTracker(canvas);
+        CreateFacialLandmarkTracker();
+        CreateLandmarkDisplayOverlay();
+        CreateEnhancedSmileyFace(canvas);
+        
+        Debug.Log("=== Enhanced Smiley Face Created! ===");
+    }
+    
     [ContextMenu("Setup Smiley Face Tracker")]
     public void SetupSmileyFaceTracker()
     {

@@ -314,4 +314,121 @@ public class EnhancedSmileyFace : MonoBehaviour
         texture.Apply();
         return texture;
     }
+    
+    // ============================================
+    // EXTERNAL LANDMARK INPUT (for HTML5 Face Pipe)
+    // ============================================
+    
+    private bool useExternalLandmarks = false;
+    private Vector2 extLeftEye, extRightEye, extNose, extMouth;
+    private Vector2 extLeftEyebrow, extRightEyebrow;
+    private float extRotationZ, extRotationY;
+    
+    /// <summary>
+    /// Update face from external landmark source (e.g., HTML5/MediaPipe via WebSocket).
+    /// Call this from Html5FacePipe or similar bridge scripts.
+    /// </summary>
+    public void UpdateFromExternalLandmarks(
+        Vector2 leftEyePos, Vector2 rightEyePos, 
+        Vector2 nosePos, Vector2 mouthPos,
+        Vector2 leftEyebrowPos, Vector2 rightEyebrowPos,
+        float rotationZ, float rotationY)
+    {
+        useExternalLandmarks = true;
+        extLeftEye = leftEyePos;
+        extRightEye = rightEyePos;
+        extNose = nosePos;
+        extMouth = mouthPos;
+        extLeftEyebrow = leftEyebrowPos;
+        extRightEyebrow = rightEyebrowPos;
+        extRotationZ = rotationZ;
+        extRotationY = rotationY;
+        
+        // Directly apply external landmarks
+        ApplyExternalLandmarks();
+    }
+    
+    void ApplyExternalLandmarks()
+    {
+        if (rectTransform == null) return;
+        
+        // Apply rotation
+        if (rotateWithHead)
+        {
+            float targetZ = Mathf.Clamp(extRotationZ, -maxRotationZ, maxRotationZ);
+            float targetY = Mathf.Clamp(extRotationY, -maxRotationY, maxRotationY);
+            
+            currentRotationZ = Mathf.Lerp(currentRotationZ, targetZ, Time.deltaTime * rotationSmoothing);
+            currentRotationY = Mathf.Lerp(currentRotationY, targetY, Time.deltaTime * rotationSmoothing);
+            
+            rectTransform.localRotation = Quaternion.Euler(0, 0, currentRotationZ);
+            
+            // 3D perspective effect based on yaw
+            if (Mathf.Abs(currentRotationY) > 0.1f)
+            {
+                float scaleFactor = 1f - (Mathf.Abs(currentRotationY) / maxRotationY) * 0.2f;
+                rectTransform.localScale = Vector3.one * scaleFactor;
+            }
+            else
+            {
+                rectTransform.localScale = Vector3.one;
+            }
+        }
+        
+        // Calculate face center from external landmarks
+        Vector2 faceCenter = (extLeftEye + extRightEye + extNose + extMouth) / 4f;
+        
+        // Update eyes
+        if (leftEye != null)
+        {
+            Vector2 offset = (extLeftEye - faceCenter) * 200f;
+            leftEye.rectTransform.anchoredPosition = baseLeftEyePos + offset;
+        }
+        
+        if (rightEye != null)
+        {
+            Vector2 offset = (extRightEye - faceCenter) * 200f;
+            rightEye.rectTransform.anchoredPosition = baseRightEyePos + offset;
+        }
+        
+        // Update mouth
+        if (mouth != null)
+        {
+            Vector2 offset = (extMouth - faceCenter) * 200f;
+            mouth.rectTransform.anchoredPosition = baseMouthPos + offset;
+        }
+        
+        // Update eyebrows
+        if (leftEyebrow != null)
+        {
+            Vector2 offset = (extLeftEyebrow - faceCenter) * 200f;
+            leftEyebrow.rectTransform.anchoredPosition = baseLeftEyebrowPos + offset;
+        }
+        
+        if (rightEyebrow != null)
+        {
+            Vector2 offset = (extRightEyebrow - faceCenter) * 200f;
+            rightEyebrow.rectTransform.anchoredPosition = baseRightEyebrowPos + offset;
+        }
+        
+        // Update nose
+        if (showNose && nose != null)
+        {
+            Vector2 offset = (extNose - faceCenter) * 200f;
+            nose.rectTransform.anchoredPosition = offset;
+        }
+    }
+    
+    /// <summary>
+    /// Check if using external landmarks (HTML5 pipe)
+    /// </summary>
+    public bool IsUsingExternalLandmarks => useExternalLandmarks;
+    
+    /// <summary>
+    /// Switch back to internal landmark tracker
+    /// </summary>
+    public void UseInternalTracker()
+    {
+        useExternalLandmarks = false;
+    }
 }
