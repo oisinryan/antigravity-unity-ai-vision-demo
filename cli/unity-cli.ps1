@@ -34,7 +34,8 @@ param(
 )
 
 # Configuration
-$ProjectPath = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+# Project root is the parent of the 'cli' folder (where this script lives)
+$ProjectPath = Split-Path -Parent $PSScriptRoot
 $UnityPaths = @(
     "C:\Program Files\Unity\Hub\Editor\6000.3.4f1\Editor\Unity.exe",
     "C:\Program Files\Unity\Hub\Editor\6000.0.0f1\Editor\Unity.exe",
