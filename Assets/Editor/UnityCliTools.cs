@@ -249,7 +249,7 @@ public static class UnityCliTools
     
     private static void EnsureTagExists(string tagName)
     {
-        if (!UnityEditorInternal.InternalEditorUtility.tags.Contains(tagName))
+        if (System.Array.IndexOf(UnityEditorInternal.InternalEditorUtility.tags, tagName) < 0)
         {
             UnityEditorInternal.InternalEditorUtility.AddTag(tagName);
             Log($"Created tag: {tagName}");
