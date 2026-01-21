@@ -146,6 +146,75 @@ public static class UnityCliTools
         }
     }
     
+    /// <summary>
+    /// Creates the HtmlTracker scene - a clean HTML5 face tracking scene.
+    /// CLI: -executeMethod UnityCliTools.SetupHtmlTrackerScene
+    /// </summary>
+    public static void SetupHtmlTrackerScene()
+    {
+        Log("=== CLI: Setting up HtmlTracker Scene ===");
+        
+        try
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects);
+            EditorSceneManager.SetActiveScene(scene);
+            
+            // Create main camera
+            Camera cam = Camera.main;
+            if (cam == null)
+            {
+                var camObj = new GameObject("Main Camera");
+                cam = camObj.AddComponent<Camera>();
+                camObj.tag = "MainCamera";
+                camObj.AddComponent<AudioListener>();
+            }
+            cam.transform.position = new Vector3(0, 0, -10);
+            cam.backgroundColor = new Color(0.05f, 0.05f, 0.1f);
+            
+            // Create Canvas for UI
+            var canvasObj = new GameObject("Canvas");
+            var canvas = canvasObj.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvasObj.AddComponent<UnityEngine.UI.CanvasScaler>();
+            canvasObj.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            
+            // Create HTML5 Face Pipe bridge
+            var bridgeObj = new GameObject("Html5FacePipe");
+            bridgeObj.AddComponent<Html5FacePipe>();
+            
+            // Create smiley face
+            var setupObj = new GameObject("SmileySetup");
+            var setup = setupObj.AddComponent<SmileyFaceSetup>();
+            setup.CreateEnhancedSmileyFace();
+            
+            // Wire up the HTML5 pipe to the smiley face
+            var smiley = GameObject.FindFirstObjectByType<EnhancedSmileyFace>();
+            var pipe = bridgeObj.GetComponent<Html5FacePipe>();
+            if (smiley != null && pipe != null)
+            {
+                pipe.smiley = smiley;
+            }
+            
+            // Add lighting
+            var lightObj = new GameObject("Directional Light");
+            var light = lightObj.AddComponent<Light>();
+            light.type = LightType.Directional;
+            lightObj.transform.rotation = Quaternion.Euler(50, -30, 0);
+            
+            string scenePath = "Assets/HtmlTracker.unity";
+            EditorSceneManager.SaveScene(scene, scenePath);
+            AssetDatabase.SaveAssets();
+            
+            Log($"HtmlTracker scene saved to: {scenePath}");
+            Log("=== CLI: HtmlTracker Scene Setup Complete ===");
+        }
+        catch (Exception ex)
+        {
+            LogError($"Failed to setup HtmlTracker scene: {ex.Message}");
+            EditorApplication.Exit(1);
+        }
+    }
+    
     // ============================================
     // BUILD COMMANDS
     // ============================================

@@ -94,4 +94,70 @@ public class DemoSetupMenu : EditorWindow
         
         EditorUtility.DisplayDialog("Quick Start Guide", message, "Got it!");
     }
+    
+    [MenuItem("AI Vision Demo/Create HtmlTracker Scene")]
+    public static void CreateHtmlTrackerScene()
+    {
+        // Create new scene
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+            UnityEditor.SceneManagement.NewSceneSetup.DefaultGameObjects);
+        UnityEditor.SceneManagement.EditorSceneManager.SetActiveScene(scene);
+        
+        // Create main camera
+        Camera cam = Camera.main;
+        if (cam == null)
+        {
+            GameObject camObj = new GameObject("Main Camera");
+            cam = camObj.AddComponent<Camera>();
+            camObj.tag = "MainCamera";
+            camObj.AddComponent<AudioListener>();
+        }
+        cam.transform.position = new Vector3(0, 0, -10);
+        cam.backgroundColor = new Color(0.05f, 0.05f, 0.1f);
+        
+        // Create Canvas for UI
+        GameObject canvasObj = new GameObject("Canvas");
+        Canvas canvas = canvasObj.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvasObj.AddComponent<UnityEngine.UI.CanvasScaler>();
+        canvasObj.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+        
+        // Create HTML5 Face Pipe bridge
+        GameObject bridgeObj = new GameObject("Html5FacePipe");
+        bridgeObj.AddComponent<Html5FacePipe>();
+        
+        // Create smiley face
+        GameObject setupObj = new GameObject("SmileySetup");
+        SmileyFaceSetup setup = setupObj.AddComponent<SmileyFaceSetup>();
+        setup.CreateEnhancedSmileyFace();
+        
+        // Wire up the HTML5 pipe to the smiley face
+        EnhancedSmileyFace smiley = FindFirstObjectByType<EnhancedSmileyFace>();
+        Html5FacePipe pipe = bridgeObj.GetComponent<Html5FacePipe>();
+        if (smiley != null && pipe != null)
+        {
+            pipe.smiley = smiley;
+        }
+        
+        // Add lighting
+        GameObject lightObj = new GameObject("Directional Light");
+        Light light = lightObj.AddComponent<Light>();
+        light.type = LightType.Directional;
+        lightObj.transform.rotation = Quaternion.Euler(50, -30, 0);
+        
+        // Save scene
+        string path = "Assets/HtmlTracker.unity";
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, path);
+        
+        Debug.Log($"HtmlTracker scene created and saved to {path}");
+        EditorUtility.DisplayDialog("HtmlTracker Scene Created", 
+            $"Scene saved to: {path}\n\n" +
+            "Components added:\n" +
+            "• Main Camera\n" +
+            "• Canvas (UI)\n" +
+            "• Html5FacePipe (WebSocket bridge)\n" +
+            "• EnhancedSmileyFace\n" +
+            "• Directional Light\n\n" +
+            "Press Play to test!", "OK");
+    }
 }

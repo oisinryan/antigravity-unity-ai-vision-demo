@@ -19,6 +19,8 @@ public class EnhancedSmileyFace : MonoBehaviour
     public Image leftEyebrow;
     public Image rightEyebrow;
     public Image nose;
+    public Image leftHand;
+    public Image rightHand;
     
     [Header("Settings")]
     [SerializeField] private float followSpeed = 5f;
@@ -41,6 +43,8 @@ public class EnhancedSmileyFace : MonoBehaviour
     private Vector2 baseMouthPos;
     private Vector2 baseLeftEyebrowPos;
     private Vector2 baseRightEyebrowPos;
+    private Vector2 baseLeftHandPos;
+    private Vector2 baseRightHandPos;
     private List<GameObject> landmarkPoints = new List<GameObject>();
     private float currentRotationZ = 0f;
     private float currentRotationY = 0f;
@@ -66,6 +70,8 @@ public class EnhancedSmileyFace : MonoBehaviour
         if (mouth != null) baseMouthPos = mouth.rectTransform.anchoredPosition;
         if (leftEyebrow != null) baseLeftEyebrowPos = leftEyebrow.rectTransform.anchoredPosition;
         if (rightEyebrow != null) baseRightEyebrowPos = rightEyebrow.rectTransform.anchoredPosition;
+        if (leftHand != null) baseLeftHandPos = leftHand.rectTransform.anchoredPosition;
+        if (rightHand != null) baseRightHandPos = rightHand.rectTransform.anchoredPosition;
         
         // Create landmark point displays
         if (showLandmarkPoints)
@@ -322,17 +328,19 @@ public class EnhancedSmileyFace : MonoBehaviour
     private bool useExternalLandmarks = false;
     private Vector2 extLeftEye, extRightEye, extNose, extMouth;
     private Vector2 extLeftEyebrow, extRightEyebrow;
+    private Vector2 extLeftHand, extRightHand;
+    private bool hasLeftHand, hasRightHand;
     private float extRotationZ, extRotationY;
     
     /// <summary>
-    /// Update face from external landmark source (e.g., HTML5/MediaPipe via WebSocket).
-    /// Call this from Html5FacePipe or similar bridge scripts.
+    /// Update face and hands from external landmark source (e.g., HTML5/MediaPipe via WebSocket).
     /// </summary>
     public void UpdateFromExternalLandmarks(
         Vector2 leftEyePos, Vector2 rightEyePos, 
         Vector2 nosePos, Vector2 mouthPos,
         Vector2 leftEyebrowPos, Vector2 rightEyebrowPos,
-        float rotationZ, float rotationY)
+        float rotationZ, float rotationY,
+        Vector2? leftHandPos = null, Vector2? rightHandPos = null)
     {
         useExternalLandmarks = true;
         extLeftEye = leftEyePos;
@@ -343,6 +351,12 @@ public class EnhancedSmileyFace : MonoBehaviour
         extRightEyebrow = rightEyebrowPos;
         extRotationZ = rotationZ;
         extRotationY = rotationY;
+        
+        hasLeftHand = leftHandPos.HasValue;
+        if (hasLeftHand) extLeftHand = leftHandPos.Value;
+        
+        hasRightHand = rightHandPos.HasValue;
+        if (hasRightHand) extRightHand = rightHandPos.Value;
         
         // Directly apply external landmarks
         ApplyExternalLandmarks();
@@ -416,6 +430,35 @@ public class EnhancedSmileyFace : MonoBehaviour
         {
             Vector2 offset = (extNose - faceCenter) * 200f;
             nose.rectTransform.anchoredPosition = offset;
+        }
+        
+        // Update hands
+        if (leftHand != null)
+        {
+            leftHand.gameObject.SetActive(hasLeftHand);
+            if (hasLeftHand)
+            {
+                Vector2 offset = (extLeftHand - faceCenter) * 300f; // Larger range for hands
+                leftHand.rectTransform.anchoredPosition = Vector2.Lerp(
+                    leftHand.rectTransform.anchoredPosition,
+                    baseLeftHandPos + offset,
+                    Time.deltaTime * followSpeed
+                );
+            }
+        }
+        
+        if (rightHand != null)
+        {
+            rightHand.gameObject.SetActive(hasRightHand);
+            if (hasRightHand)
+            {
+                Vector2 offset = (extRightHand - faceCenter) * 300f;
+                rightHand.rectTransform.anchoredPosition = Vector2.Lerp(
+                    rightHand.rectTransform.anchoredPosition,
+                    baseRightHandPos + offset,
+                    Time.deltaTime * followSpeed
+                );
+            }
         }
     }
     

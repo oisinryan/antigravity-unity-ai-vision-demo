@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 public class Html5FacePipe : MonoBehaviour
 {
     [Header("Connection")]
-    [SerializeField] private string serverUrl = "ws://localhost:8081";
+    [SerializeField] private string serverUrl = "ws://127.0.0.1:8081";
     [SerializeField] private bool autoReconnect = true;
     [SerializeField] private float reconnectDelay = 2f;
     
@@ -37,6 +37,8 @@ public class Html5FacePipe : MonoBehaviour
     private Vector2 rightEyebrow = new Vector2(0.65f, 0.28f);
     private float headRotationZ = 0f;
     private float headRotationY = 0f;
+    private Vector2? leftHandPos = null;
+    private Vector2? rightHandPos = null;
     private bool hasData = false;
     
     // Connection state
@@ -143,31 +145,45 @@ public class Html5FacePipe : MonoBehaviour
     {
         try
         {
-            // Simple JSON parsing (avoiding external dependencies)
-            // Expected format: {"leftEye":{"x":0.35,"y":0.35},"rightEye":{"x":0.65,"y":0.35},...}
-            
-            var data = JsonUtility.FromJson<LandmarkPayload>(json);
-            
-            if (data != null)
+            var payload = JsonUtility.FromJson<RootPayload>(json);
+            if (payload == null) return;
+
+            lock (dataLock)
             {
-                lock (dataLock)
+                // Parse Face
+                if (payload.face != null)
                 {
-                    if (data.leftEye != null)
-                        leftEye = new Vector2(data.leftEye.x, data.leftEye.y);
-                    if (data.rightEye != null)
-                        rightEye = new Vector2(data.rightEye.x, data.rightEye.y);
-                    if (data.nose != null)
-                        nose = new Vector2(data.nose.x, data.nose.y);
-                    if (data.mouth != null)
-                        mouth = new Vector2(data.mouth.x, data.mouth.y);
-                    if (data.leftEyebrow != null)
-                        leftEyebrow = new Vector2(data.leftEyebrow.x, data.leftEyebrow.y);
-                    if (data.rightEyebrow != null)
-                        rightEyebrow = new Vector2(data.rightEyebrow.x, data.rightEyebrow.y);
+                    var f = payload.face;
+                    if (f.leftEye != null) leftEye = new Vector2(f.leftEye.x, f.leftEye.y);
+                    if (f.rightEye != null) rightEye = new Vector2(f.rightEye.x, f.rightEye.y);
+                    if (f.nose != null) nose = new Vector2(f.nose.x, f.nose.y);
+                    if (f.mouth != null) mouth = new Vector2(f.mouth.x, f.mouth.y);
+                    if (f.leftEyebrow != null) leftEyebrow = new Vector2(f.leftEyebrow.x, f.leftEyebrow.y);
+                    if (f.rightEyebrow != null) rightEyebrow = new Vector2(f.rightEyebrow.x, f.rightEyebrow.y);
                     
-                    headRotationZ = data.rotationZ;
-                    headRotationY = data.rotationY;
+                    headRotationZ = f.rotationZ;
+                    headRotationY = f.rotationY;
                     hasData = true;
+                }
+
+                // Parse Hands
+                leftHandPos = null;
+                rightHandPos = null;
+                if (payload.hands != null)
+                {
+                    foreach (var hand in payload.hands)
+                    {
+                        if (hand.landmarks != null && hand.landmarks.Length > 0)
+                        {
+                            // Use index 0 (wrist) or 9 (middle finger MCP) for position? 
+                            // Wrist (0) is a good anchor for "floating hands"
+                            var wrist = hand.landmarks[0];
+                            if (hand.label == "Left")
+                                leftHandPos = new Vector2(wrist.x, wrist.y);
+                            else if (hand.label == "Right")
+                                rightHandPos = new Vector2(wrist.x, wrist.y);
+                        }
+                    }
                 }
             }
         }
@@ -187,7 +203,8 @@ public class Html5FacePipe : MonoBehaviour
             smiley.UpdateFromExternalLandmarks(
                 leftEye, rightEye, nose, mouth,
                 leftEyebrow, rightEyebrow,
-                headRotationZ, headRotationY
+                headRotationZ, headRotationY,
+                leftHandPos, rightHandPos
             );
         }
     }
@@ -254,7 +271,14 @@ public class Html5FacePipe : MonoBehaviour
     // ============================================
     
     [Serializable]
-    private class LandmarkPayload
+    private class RootPayload
+    {
+        public FacePayload face;
+        public HandData[] hands;
+    }
+
+    [Serializable]
+    private class FacePayload
     {
         public Point leftEye;
         public Point rightEye;
@@ -264,6 +288,13 @@ public class Html5FacePipe : MonoBehaviour
         public Point rightEyebrow;
         public float rotationZ;
         public float rotationY;
+    }
+
+    [Serializable]
+    private class HandData
+    {
+        public string label;
+        public Point[] landmarks;
     }
     
     [Serializable]

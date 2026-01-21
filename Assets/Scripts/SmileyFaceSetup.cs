@@ -375,6 +375,29 @@ public class SmileyFaceSetup : MonoBehaviour
         smiley.nose = nose;
         smiley.mouth = mouth;
         
+        // Create left hand
+        GameObject leftHandObj = new GameObject("LeftHand");
+        leftHandObj.transform.SetParent(smileyObj.transform, false);
+        RectTransform leftHandRect = leftHandObj.AddComponent<RectTransform>();
+        leftHandRect.sizeDelta = new Vector2(40, 40);
+        leftHandRect.anchoredPosition = new Vector2(-150, -50);
+        Image leftHand = leftHandObj.AddComponent<Image>();
+        Texture2D handTex = CreateCircleTexture(40, 40, new Color(1f, 0.8f, 0.2f)); // Slightly different yellow
+        leftHand.sprite = Sprite.Create(handTex, new Rect(0, 0, 40, 40), new Vector2(0.5f, 0.5f));
+        smiley.leftHand = leftHand;
+        leftHandObj.SetActive(false); // Hide by default until tracked
+        
+        // Create right hand
+        GameObject rightHandObj = new GameObject("RightHand");
+        rightHandObj.transform.SetParent(smileyObj.transform, false);
+        RectTransform rightHandRect = rightHandObj.AddComponent<RectTransform>();
+        rightHandRect.sizeDelta = new Vector2(40, 40);
+        rightHandRect.anchoredPosition = new Vector2(150, -50);
+        Image rightHand = rightHandObj.AddComponent<Image>();
+        rightHand.sprite = leftHand.sprite;
+        smiley.rightHand = rightHand;
+        rightHandObj.SetActive(false);
+        
         // Find trackers
         FacialLandmarkTracker landmarkTracker = FindObjectOfType<FacialLandmarkTracker>();
         if (landmarkTracker != null)
